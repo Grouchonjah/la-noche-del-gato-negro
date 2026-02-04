@@ -48,41 +48,26 @@
  *
  * -------------------------------
  * 📐 GEOMETRY (from `geometry` library)
- * - Pure utility functions; not attached to map.
- * const dist = google.maps.geometry.spherical.computeDistanceBetween(p1, p2);
- *
- * -------------------------------
- * 🛣️ ROUTES (from `routes` library)
- * - Combines DirectionsService (standalone) + DirectionsRenderer (map-attached)
- * const directionsService = new google.maps.DirectionsService();
- * const directionsRenderer = new google.maps.DirectionsRenderer({ map });
- * directionsService.route(
- *   { origin, destination, travelMode: "DRIVING" },
- *   (res, status) => status === "OK" && directionsRenderer.setDirections(res)
+ * - Standalone service; use for distance calculations, etc.
+ * const distance = google.maps.geometry.spherical.computeDistanceBetween(
+ *   new google.maps.LatLng(37.7749, -122.4194),
+ *   new google.maps.LatLng(40.7128, -74.0060)
  * );
  *
- * -------------------------------
- * 🌦️ MAP LAYERS (attach directly to map)
- * - new google.maps.TrafficLayer().setMap(map);
- * - new google.maps.TransitLayer().setMap(map);
- * - new google.maps.BicyclingLayer().setMap(map);
- *
- * -------------------------------
- * ✅ SUMMARY
- * - “map-attached” → AdvancedMarkerElement, DirectionsRenderer, Layers.
- * - “standalone” → Geocoder, DirectionsService, DistanceMatrixService, ElevationService.
- * - “data-only” → Place, Geometry utilities.
+ * ======
+ * Notes:
+ * - All services are available on window.google.maps after script loads
+ * - Map instance controls rendering; React does NOT re-render the map
+ * - Use refs to store map instance for parent control
+ * - Marker, Places, Geocoding, and Geometry are all available
  */
 
-/// <reference types="@types/google.maps" />
-
-import { useEffect, useRef } from "react";
-import { usePersistFn } from "@/hooks/usePersistFn";
+import { useEffect, useRef, useCallback } from "react";
 import { cn } from "@/lib/utils";
 
 declare global {
   interface Window {
-    google?: typeof google;
+    google?: any;
   }
 }
 
@@ -92,45 +77,57 @@ const FORGE_BASE_URL =
   "https://forge.butterfly-effect.dev";
 const MAPS_PROXY_URL = `${FORGE_BASE_URL}/v1/maps/proxy`;
 
-function loadMapScript() {
-  return new Promise(resolve => {
-    // Check if Google Maps is already loaded
-    if (window.google?.maps) {
-      resolve(null);
+// Global flag to track if script is being loaded
+let mapScriptLoading = false;
+let mapScriptLoaded = false;
+
+function loadMapScript(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    // If already loaded, resolve immediately
+    if (mapScriptLoaded && window.google?.maps) {
+      resolve();
       return;
     }
 
-    // Check if script is already being loaded
-    if (document.querySelector('script[src*="maps/api/js"]')) {
-      // Wait for it to load
+    // If already loading, wait for it
+    if (mapScriptLoading) {
       const checkInterval = setInterval(() => {
-        if (window.google?.maps) {
+        if (mapScriptLoaded && window.google?.maps) {
           clearInterval(checkInterval);
-          resolve(null);
+          resolve();
         }
-      }, 100);
+      }, 50);
       return;
     }
+
+    mapScriptLoading = true;
 
     const script = document.createElement("script");
     script.src = `${MAPS_PROXY_URL}/maps/api/js?key=${API_KEY}&v=weekly&libraries=marker,places,geocoding,geometry`;
     script.async = true;
+    script.defer = true;
     script.crossOrigin = "anonymous";
+
     script.onload = () => {
-      resolve(null);
+      mapScriptLoaded = true;
+      mapScriptLoading = false;
+      resolve();
     };
+
     script.onerror = () => {
       console.error("Failed to load Google Maps script");
+      mapScriptLoading = false;
     };
+
     document.head.appendChild(script);
   });
 }
 
 interface MapViewProps {
   className?: string;
-  initialCenter?: google.maps.LatLngLiteral;
+  initialCenter?: { lat: number; lng: number };
   initialZoom?: number;
-  onMapReady?: (map: google.maps.Map) => void;
+  onMapReady?: (map: any) => void;
 }
 
 export function MapView({
@@ -140,33 +137,52 @@ export function MapView({
   onMapReady,
 }: MapViewProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<google.maps.Map | null>(null);
+  const map = useRef<any>(null);
+  const initialized = useRef(false);
 
-  const init = usePersistFn(async () => {
-    await loadMapScript();
-    if (!mapContainer.current) {
-      console.error("Map container not found");
-      return;
+  const init = useCallback(async () => {
+    if (initialized.current) return;
+    initialized.current = true;
+
+    try {
+      await loadMapScript();
+
+      if (!mapContainer.current) {
+        console.error("Map container not found");
+        return;
+      }
+
+      if (!window.google?.maps) {
+        console.error("Google Maps not loaded");
+        return;
+      }
+
+      map.current = new window.google.maps.Map(mapContainer.current, {
+        zoom: initialZoom,
+        center: initialCenter,
+        mapTypeControl: true,
+        fullscreenControl: true,
+        zoomControl: true,
+        streetViewControl: true,
+        mapId: "DEMO_MAP_ID",
+      });
+
+      if (onMapReady && map.current) {
+        onMapReady(map.current);
+      }
+    } catch (error) {
+      console.error("Error initializing map:", error);
     }
-    map.current = new window.google.maps.Map(mapContainer.current, {
-      zoom: initialZoom,
-      center: initialCenter,
-      mapTypeControl: true,
-      fullscreenControl: true,
-      zoomControl: true,
-      streetViewControl: true,
-      mapId: "DEMO_MAP_ID",
-    });
-    if (onMapReady) {
-      onMapReady(map.current);
-    }
-  });
+  }, [initialZoom, initialCenter, onMapReady]);
 
   useEffect(() => {
     init();
   }, [init]);
 
   return (
-    <div ref={mapContainer} className={cn("w-full h-[500px]", className)} />
+    <div
+      ref={mapContainer}
+      className={cn("w-full h-full min-h-96 rounded-lg", className)}
+    />
   );
 }

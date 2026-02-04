@@ -78,7 +78,7 @@ export const MUSICIANS = [
     name: "Gael",
     instrument: "Beat Vox",
     description: "Ritmo urbano y energía sin límites",
-    image: "https://files.manuscdn.com/user_upload_by_module/session_file/310419663031646846/kTvKfzzAvasBVmus.png",
+    image: "https://files.manuscdn.com/user_upload_by_module/session_file/310419663031646846/SlQIdjxYeZAsWXgf.png",
   },
 ];
 
@@ -107,3 +107,4 @@ export const SCENE_GALLERY = [
 
 export const POSTER = "https://files.manuscdn.com/user_upload_by_module/session_file/310419663031646846/muXcrHearJSfaHdx.jpg";
 export const BANNER = "https://files.manuscdn.com/user_upload_by_module/session_file/310419663031646846/GufTYUHmHOMbPkyF.png";
+export const TRAILER_VIDEO = "https://files.manuscdn.com/user_upload_by_module/session_file/310419663031646846/AqrGZuWSvBdOYDLy.mp4";

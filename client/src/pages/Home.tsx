@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MapPin, Phone, Mail, Calendar, Users, Ticket } from "lucide-react";
 import { SHOW_INFO, THEATER, SCHEDULE, CONTACT, SOCIAL_MEDIA, SYNOPSIS, TEAM } from "@/const/general";
-import { CAST, CREW, MUSICIANS, SCENE_GALLERY, POSTER, BANNER } from "@/const/cast";
+import { CAST, CREW, MUSICIANS, SCENE_GALLERY, POSTER, BANNER, TRAILER_VIDEO } from "@/const/cast";
 import { MapView } from "@/components/Map";
 import { useState } from "react";
 
@@ -83,6 +83,23 @@ export default function Home() {
             alt="La Noche del Gato Negro - Banner"
             className="w-full rounded-lg shadow-2xl border-2 border-neon-cyan/30"
           />
+        </div>
+      </section>
+
+      {/* Video Trailer Section */}
+      <section className="py-20">
+        <div className="container max-w-6xl mx-auto px-4">
+          <h2 className="text-5xl font-bold mb-12 text-neon-cyan text-center">TRAILER OFICIAL</h2>
+          <div className="card-neon overflow-hidden">
+            <video
+              src={TRAILER_VIDEO}
+              controls
+              className="w-full rounded-lg"
+              poster={BANNER}
+            >
+              Tu navegador no soporta el elemento de video.
+            </video>
+          </div>
         </div>
       </section>
 
