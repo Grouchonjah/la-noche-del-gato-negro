@@ -2,12 +2,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MapPin, Phone, Mail, Calendar, Users, Ticket } from "lucide-react";
 import { SHOW_INFO, THEATER, SCHEDULE, CONTACT, SOCIAL_MEDIA, SYNOPSIS, TEAM } from "@/const/general";
-import { CAST, CREW, MUSICIANS, SCENE_GALLERY, POSTER, BANNER, TRAILER_VIDEO } from "@/const/cast";
-import { MapView } from "@/components/Map";
-import { useState } from "react";
+import { CAST, CREW, MUSICIANS, SCENE_GALLERY, POSTER, BANNER, TRAILER_VIDEO, TRAILER_POSTER } from "@/const/cast";
 
 export default function Home() {
-  const [mapReady, setMapReady] = useState(false);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[oklch(0.08_0.01_240)] via-[oklch(0.1_0.01_240)] to-[oklch(0.08_0.01_240)]">
@@ -95,7 +92,7 @@ export default function Home() {
               src={TRAILER_VIDEO}
               controls
               className="w-full rounded-lg"
-              poster={BANNER}
+              poster={TRAILER_POSTER}
             >
               Tu navegador no soporta el elemento de video.
             </video>
@@ -238,15 +235,7 @@ export default function Home() {
               </a>
             </div>
 
-            {/* Map */}
-            <div className="card-neon h-96 overflow-hidden">
-              <MapView
-                initialZoom={15}
-                initialCenter={{ lat: THEATER.coordinates.lat, lng: THEATER.coordinates.lng }}
-                onMapReady={() => setMapReady(true)}
-                className="h-full"
-              />
-            </div>
+
           </div>
         </div>
       </section>
